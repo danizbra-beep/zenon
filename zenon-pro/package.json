@@ -1,0 +1,59 @@
+{
+  "name": "zenon-conection-pro",
+  "productName": "Zenón Conection Pro",
+  "version": "1.1.0",
+  "description": "Cliente SSH/Telnet/Serie y toolkit de ingeniería de redes con estética touring. Equivalente a SecureCRT/MobaXterm/Termius.",
+  "author": "Zenón Conection Pro",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win nsis portable",
+    "dist:installer": "electron-builder --win nsis",
+    "dist:portable": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "@xterm/xterm": "^5.5.0",
+    "@xterm/addon-fit": "^0.10.0",
+    "serialport": "^12.0.0",
+    "ssh2": "^1.15.0"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.zenon.conectionpro",
+    "productName": "Zenon Conection Pro",
+    "copyright": "Zenón Conection Pro",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Zenon Conection Pro",
+      "artifactName": "ZenonConectionPro-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "ZenonConectionPro-Portable-${version}.${ext}"
+    }
+  }
+}

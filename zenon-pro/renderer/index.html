@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#14171b">
+<title>Zenón Conection Pro</title>
+<style>
+/* ============================================================
+   ZENÓN CONECTION PRO — Toolkit de Ingeniería de Redes
+   Tema: técnico / "touring motero" (asfalto, cromo, ruta al atardecer)
+   Un solo archivo. Sin dependencias externas. Funciona offline.
+   ============================================================ */
+
+:root{
+  --accent:#ff8a1e;          /* ámbar atardecer de ruta */
+  --accent-2:#ffb866;
+  --bg:#14171b;              /* asfalto */
+  --bg-2:#1b1f25;
+  --panel:#1e232a;
+  --panel-2:#242b33;
+  --line:#333c47;
+  --chrome:#c9d2db;
+  --txt:#e7edf3;
+  --txt-dim:#93a1b0;
+  --ok:#36d17a;
+  --warn:#ffcf4a;
+  --bad:#ff5564;
+  --info:#49b7ff;
+  --radius:14px;
+  --mono:'Consolas','SFMono-Regular','Roboto Mono',ui-monospace,monospace;
+  --sans:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --density:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:var(--sans);
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgba(255,138,30,.10), transparent 60%),
+    radial-gradient(900px 400px at 0% 110%, rgba(73,183,255,.06), transparent 60%),
+    var(--bg);
+  color:var(--txt);
+  -webkit-text-size-adjust:100%;
+}
+
+/* ---------- Layout ---------- */
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:240px;flex:0 0 240px;background:linear-gradient(180deg,var(--bg-2),#121519);
+  border-right:1px solid var(--line);display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;overflow-y:auto;z-index:50;
+}
+.brand{padding:18px 16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.brand .logo{width:42px;height:42px;flex:0 0 42px}
+.brand h1{font-size:16px;margin:0;letter-spacing:.5px;line-height:1.1}
+.brand h1 b{color:var(--accent)}
+.brand .sub{font-size:10px;color:var(--txt-dim);letter-spacing:2px;text-transform:uppercase}
+.nav{padding:8px;display:flex;flex-direction:column;gap:2px;flex:1}
+.nav button{
+  display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+  background:transparent;border:0;color:var(--txt-dim);padding:10px 12px;border-radius:10px;
+  cursor:pointer;font-size:13.5px;font-family:inherit;transition:.15s;
+}
+.nav button .ic{width:20px;text-align:center;font-size:15px;flex:0 0 20px}
+.nav button:hover{background:var(--panel);color:var(--txt)}
+.nav button.active{background:linear-gradient(90deg,rgba(255,138,30,.18),transparent);color:#fff;border-left:3px solid var(--accent);padding-left:9px}
+.nav .grp{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#5c6775;padding:12px 12px 4px}
+.sidebar .foot{padding:12px 16px;border-top:1px solid var(--line);font-size:10.5px;color:#5c6775;line-height:1.5}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+  display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);
+  background:rgba(20,23,27,.85);backdrop-filter:blur(8px);position:sticky;top:0;z-index:40;
+}
+.topbar .menu-btn{display:none;background:var(--panel);border:1px solid var(--line);color:var(--txt);width:40px;height:40px;border-radius:10px;font-size:18px;cursor:pointer}
+.topbar h2{margin:0;font-size:17px;flex:1}
+.topbar h2 small{display:block;font-weight:400;font-size:11px;color:var(--txt-dim);letter-spacing:.3px}
+.topbar .status-chip{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--txt-dim);background:var(--panel);border:1px solid var(--line);padding:7px 12px;border-radius:30px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 3px rgba(255,85,100,.15)}
+.dot.ok{background:var(--ok);box-shadow:0 0 0 3px rgba(54,209,122,.18)}
+.dot.pulse{animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+.content{padding:22px;max-width:1400px;width:100%;margin:0 auto}
+.page{display:none;animation:fade .25s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Components ---------- */
+.card{background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.card h3{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:9px}
+.card h3 .ic{color:var(--accent)}
+.card .desc{font-size:12.5px;color:var(--txt-dim);margin:0 0 14px;line-height:1.5}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.road-div{height:3px;margin:14px 0;border-radius:3px;background:
+  repeating-linear-gradient(90deg,var(--line) 0 18px,transparent 18px 34px);opacity:.7}
+
+label.fld{display:block;margin-bottom:12px;font-size:12px;color:var(--txt-dim)}
+label.fld span.lbl{display:block;margin-bottom:5px;color:var(--chrome);font-weight:600;letter-spacing:.2px}
+input[type=text],input[type=number],input[type=password],select,textarea{
+  width:100%;background:var(--bg-2);border:1px solid var(--line);color:var(--txt);
+  padding:9px 11px;border-radius:9px;font-family:var(--mono);font-size:13px;outline:none;transition:.15s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,138,30,.12)}
+textarea{resize:vertical;min-height:90px;line-height:1.5}
+select{font-family:var(--sans)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1;min-width:120px}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--panel-2);border:1px solid var(--line);color:var(--txt);
+  padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;
+  font-family:inherit;transition:.15s;text-decoration:none;
+}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn.primary{background:linear-gradient(90deg,var(--accent),#e9760f);border-color:transparent;color:#1a1200}
+.btn.primary:hover{box-shadow:0 6px 18px rgba(255,138,30,.3)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 11px;font-size:12px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:11px;padding:4px 10px;border-radius:30px;border:1px solid var(--line);color:var(--txt-dim);background:var(--bg-2)}
+.chip.ok{color:var(--ok);border-color:rgba(54,209,122,.4)}
+.chip.warn{color:var(--warn);border-color:rgba(255,207,74,.4)}
+.chip.bad{color:var(--bad);border-color:rgba(255,85,100,.4)}
+.chip.info{color:var(--info);border-color:rgba(73,183,255,.4)}
+
+.note{border-left:3px solid var(--info);background:rgba(73,183,255,.07);padding:11px 13px;border-radius:0 9px 9px 0;font-size:12.5px;color:#bcd9ef;line-height:1.55;margin:12px 0}
+.note.warn{border-color:var(--warn);background:rgba(255,207,74,.07);color:#efe3bc}
+.note.real{border-color:var(--ok);background:rgba(54,209,122,.07);color:#c2eed4}
+.note b{color:#fff}
+
+.term{background:#0c0e11;border:1px solid var(--line);border-radius:10px;font-family:var(--mono);
+  font-size:12.5px;line-height:1.5;padding:12px;height:300px;overflow:auto;white-space:pre-wrap;color:#b6f0c8}
+.term .in{color:var(--accent-2)}
+.term .sys{color:var(--txt-dim)}
+.term .err{color:var(--bad)}
+
+pre.out{background:#0c0e11;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;
+  font-family:var(--mono);font-size:12.5px;line-height:1.55;color:#cfe3f2;max-height:420px}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--txt-dim);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+tr:hover td{background:rgba(255,255,255,.02)}
+td .ip-link{color:var(--accent-2);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* Gauges / speedometer touring */
+.gauge-wrap{display:flex;flex-wrap:wrap;gap:16px}
+.gauge{width:150px;text-align:center}
+.gauge svg{width:150px;height:110px}
+.gauge .val{font-family:var(--mono);font-size:19px;font-weight:700;margin-top:-6px}
+.gauge .cap{font-size:11px;color:var(--txt-dim);margin-top:2px}
+
+/* Link map (estilo Packet Tracer) */
+.topo{position:relative;background:
+  linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px) 0 0/26px 26px,
+  linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px) 0 0/26px 26px,
+  #11141a;border:1px solid var(--line);border-radius:12px;height:340px;overflow:hidden}
+.node{position:absolute;width:88px;transform:translate(-50%,-50%);text-align:center;cursor:grab;user-select:none}
+.node .box{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:8px 6px}
+.node .box .ic{font-size:22px}
+.node .lbl{font-size:10.5px;margin-top:4px;color:var(--chrome)}
+.node .st{font-size:9px;margin-top:2px}
+.node.up .box{border-color:rgba(54,209,122,.6);box-shadow:0 0 14px rgba(54,209,122,.18)}
+.node.traffic .box{border-color:rgba(255,138,30,.7);box-shadow:0 0 16px rgba(255,138,30,.25)}
+.node.down .box{border-color:rgba(255,85,100,.5);opacity:.7}
+svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* WiFi */
+.channels{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:10px}
+.ch{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end}
+.ch .bar{width:100%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--accent),#b85e10);transition:.4s}
+.ch .n{font-size:10px;color:var(--txt-dim)}
+.heat{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.heat .cell{aspect-ratio:1;border-radius:4px}
+
+/* Toggle */
+.switch{position:relative;display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:12.5px}
+.switch input{display:none}
+.switch .track{width:42px;height:24px;border-radius:30px;background:var(--line);position:relative;transition:.2s;flex:0 0 42px}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked+.track{background:var(--accent)}
+.switch input:checked+.track::after{left:21px}
+
+.kpi{display:flex;flex-direction:column;gap:3px}
+.kpi .big{font-family:var(--mono);font-size:24px;font-weight:700}
+.kpi .k{font-size:11px;color:var(--txt-dim);text-transform:uppercase;letter-spacing:.5px}
+
+.toast-wrap{position:fixed;bottom:18px;right:18px;display:flex;flex-direction:column;gap:9px;z-index:999}
+.toast{background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--accent);
+  padding:11px 15px;border-radius:9px;font-size:13px;min-width:220px;max-width:340px;
+  box-shadow:0 10px 30px rgba(0,0,0,.4);animation:fade .2s}
+.toast.ok{border-left-color:var(--ok)} .toast.bad{border-left-color:var(--bad)} .toast.warn{border-left-color:var(--warn)}
+
+.acc{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.acc>summary{padding:12px 14px;cursor:pointer;font-weight:600;font-size:13.5px;list-style:none;display:flex;align-items:center;gap:10px}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary .arw{margin-left:auto;transition:.2s;color:var(--txt-dim)}
+.acc[open]>summary .arw{transform:rotate(90deg)}
+.acc .body{padding:0 14px 14px;font-size:12.5px;color:var(--txt-dim);line-height:1.6}
+.acc .body code{background:var(--bg);padding:2px 6px;border-radius:5px;font-family:var(--mono);color:var(--accent-2);font-size:12px}
+
+.swatch{width:30px;height:30px;border-radius:8px;border:2px solid var(--line);cursor:pointer}
+.swatch.sel{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+
+@media(max-width:860px){
+  .sidebar{position:fixed;left:0;transform:translateX(-100%);transition:.25s;box-shadow:12px 0 40px rgba(0,0,0,.5)}
+  .sidebar.open{transform:none}
+  .topbar .menu-btn{display:block}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .content{padding:14px}
+  .backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:45}
+  .backdrop.show{display:block}
+}
+</style>
+<link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css">
+</head>
+<body>
+<div class="app">
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64" fill="none">
+        <circle cx="16" cy="46" r="11" stroke="var(--chrome)" stroke-width="3"/>
+        <circle cx="48" cy="46" r="11" stroke="var(--chrome)" stroke-width="3"/>
+        <circle cx="16" cy="46" r="3.5" fill="var(--accent)"/>
+        <circle cx="48" cy="46" r="3.5" fill="var(--accent)"/>
+        <path d="M16 46 L30 30 L42 30 M30 30 L36 22 L44 22 M42 30 L48 46 M30 44 L48 46" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M22 24 L34 24" stroke="var(--chrome)" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>Zenón <b>Conection</b></h1>
+        <div class="sub">PRO · NET ENGINEER</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="grp">Operación</div>
+      <button data-page="dash" class="active"><span class="ic">📊</span> Panel de Enlaces</button>
+      <button data-page="terminal"><span class="ic">🖥️</span> Consola (SSH/Telnet/COM)</button>
+      <button data-page="scan"><span class="ic">📡</span> Escáner de Red IP</button>
+      <button data-page="wifi"><span class="ic">📶</span> Análisis WiFi</button>
+      <div class="grp">Configuración</div>
+      <button data-page="builder"><span class="ic">⚙️</span> Plantillas de Router</button>
+      <button data-page="recovery"><span class="ic">🔑</span> Recuperar Contraseñas</button>
+      <button data-page="wireless"><span class="ic">🛰️</span> Enlaces Inalámbricos</button>
+      <div class="grp">Sistema</div>
+      <button data-page="tools"><span class="ic">🧰</span> Herramientas IP</button>
+      <button data-page="permisos"><span class="ic">🛡️</span> Permisos / Firewall</button>
+      <button data-page="ethernet"><span class="ic">🔌</span> Puerto Ethernet</button>
+      <button data-page="settings"><span class="ic">🎨</span> Personalización</button>
+    </nav>
+    <div class="foot">
+      Zenón Conection Pro · v1.0<br>Toolkit local · Chrome · Win/Android<br>Uso profesional autorizado
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- ===================== MAIN ===================== -->
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn">☰</button>
+      <h2 id="pageTitle">Panel de Enlaces<small id="pageSub">Estado operativo estilo topología</small></h2>
+      <div class="status-chip"><span class="dot pulse" id="globalDot"></span> <span id="globalStatus">Sin sesión</span></div>
+    </header>
+    <div class="content">
+
+    <!-- ========== PANEL ========== -->
+    <section class="page active" id="page-dash">
+      <div class="grid g4">
+        <div class="card"><div class="kpi"><span class="k">Enlaces activos</span><span class="big" style="color:var(--ok)" id="kActive">3/5</span></div></div>
+        <div class="card"><div class="kpi"><span class="k">Tráfico total</span><span class="big" style="color:var(--accent)" id="kTraffic">842 Mbps</span></div></div>
+        <div class="card"><div class="kpi"><span class="k">Latencia media</span><span class="big" style="color:var(--info)" id="kLat">4.2 ms</span></div></div>
+        <div class="card"><div class="kpi"><span class="k">Dispositivos</span><span class="big" id="kDev">12</span></div></div>
+      </div>
+
+      <div class="grid g2">
+        <div class="card">
+          <h3><span class="ic">🗺️</span> Topología en vivo</h3>
+          <p class="desc">Representación visual del estado de cada enlace: verde = operativo, ámbar = con tráfico, rojo = caído. Arrastra los nodos. (Datos de demostración animados.)</p>
+          <div class="topo" id="topo">
+            <svg class="links" id="links"></svg>
+          </div>
+          <div class="chips" style="margin-top:12px">
+            <span class="chip ok">● Operativo</span>
+            <span class="chip warn">● Tráfico alto</span>
+            <span class="chip bad">● Caído</span>
+            <button class="btn sm ghost" onclick="simulate.toggle()" id="simBtn" style="margin-left:auto">⏸ Pausar animación</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><span class="ic">🏍️</span> Velocímetros de negociación</h3>
+          <p class="desc">Cada dial muestra la velocidad negociada del enlace, estilo tablero de moto touring.</p>
+          <div class="gauge-wrap" id="gauges"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="ic">📈</span> Monitor de interfaces</h3>
+        <table>
+          <thead><tr><th>Interfaz</th><th>Estado</th><th>Negociación</th><th>Dúplex</th><th>Tx/Rx</th><th>Errores</th></tr></thead>
+          <tbody id="ifaceTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========== TERMINAL ========== -->
+    <section class="page" id="page-terminal">
+      <div class="note real"><b>Qué es real aquí:</b> la conexión por <b>puerto COM / serie (Web Serial API)</b> funciona de verdad en Chrome de escritorio (Windows). Conecta tu cable consola USB‑Serial a un router/switch Cisco o Huawei y opera la CLI directamente.</div>
+      <div class="note warn"><b>Limitación del navegador:</b> Telnet y SSH sobre red (TCP) <b>no</b> se pueden abrir desde un archivo HTML: los navegadores no permiten sockets TCP crudos. Abajo tienes la interfaz lista y el mini‑proxy (Node.js) que la convierte en Telnet real. SSH requiere además un gateway (ver nota).</div>
+
+      <div class="grid g2">
+        <div class="card">
+          <h3><span class="ic">🔌</span> Conexión por Consola (COM / Serie)</h3>
+          <div class="row">
+            <label class="fld" style="flex:0 0 120px"><span class="lbl">Baudios</span>
+              <select id="baud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></label>
+            <label class="fld"><span class="lbl">Fin de línea</span>
+              <select id="eol"><option value="\r\n">CR LF</option><option value="\r">CR</option><option value="\n">LF</option></select></label>
+            <button class="btn primary" id="serialConnect" style="flex:0 0 auto">🔗 Abrir puerto COM</button>
+          </div>
+          <div class="chips" style="margin:8px 0"><span class="chip" id="serialState">Desconectado</span></div>
+          <div class="term" id="serialTerm"><span class="sys">// Consola serie lista. Pulsa "Abrir puerto COM" y elige tu adaptador USB‑Serial.\n// Requiere Chrome/Edge de escritorio con Web Serial habilitado.\n</span></div>
+          <div class="row" style="margin-top:10px">
+            <input type="text" id="serialInput" placeholder="comando..." style="font-family:var(--mono)">
+            <button class="btn" id="serialSend" style="flex:0 0 auto">Enviar ⏎</button>
+          </div>
+          <div class="chips" style="margin-top:8px">
+            <button class="btn sm ghost" onclick="serialMacro('\r')">Enter</button>
+            <button class="btn sm ghost" onclick="serialMacro('\x03')">Ctrl+C</button>
+            <button class="btn sm ghost" onclick="serialMacro('\x1a')">Ctrl+Z</button>
+            <button class="btn sm ghost" onclick="serialMacro('enable\r')">enable</button>
+            <button class="btn sm ghost" onclick="serialMacro('terminal length 0\r')">term len 0</button>
+            <button class="btn sm ghost" onclick="serialMacro('show running-config\r')">show run</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><span class="ic">🌐</span> Sesión Telnet / SSH (red)</h3>
+          <div class="row">
+            <label class="fld"><span class="lbl">Host / IP</span><input type="text" id="netHost" placeholder="192.168.1.1"></label>
+            <label class="fld" style="flex:0 0 100px"><span class="lbl">Puerto</span><input type="number" id="netPort" value="23"></label>
+          </div>
+          <div class="row">
+            <label class="fld" style="flex:0 0 140px"><span class="lbl">Protocolo</span>
+              <select id="netProto" onchange="document.getElementById('netPort').value=this.value==='ssh'?22:23">
+                <option value="telnet">Telnet</option><option value="ssh">SSH</option></select></label>
+            <label class="fld"><span class="lbl">Usuario (SSH)</span><input type="text" id="netUser" placeholder="admin"></label>
+            <label class="fld"><span class="lbl">Proxy WebSocket</span><input type="text" id="wsProxy" placeholder="ws://127.0.0.1:8181"></label>
+          </div>
+          <button class="btn primary wide" id="netConnect">🔗 Conectar vía proxy</button>
+          <div class="chips" style="margin:8px 0"><span class="chip" id="netState">Sin proxy</span></div>
+          <div class="term" id="netTerm" style="height:150px"><span class="sys">// Introduce la URL de tu proxy WebSocket→TCP para habilitar Telnet real.\n</span></div>
+          <div class="row" style="margin-top:8px">
+            <input type="text" id="netInput" placeholder="comando...">
+            <button class="btn" id="netSend" style="flex:0 0 auto">Enviar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="ic">🧩</span> Habilitar Telnet/SSH real (mini‑proxy)</h3>
+        <p class="desc">Guarda esto como <code>proxy.js</code> y ejecútalo con <code>node proxy.js</code> (requiere Node.js y <code>npm i ws</code>). Hace de puente WebSocket↔TCP para que la consola web hable Telnet con tu equipo. Para SSH real usa un gateway tipo <code>webssh</code> o <code>wetty</code>.</p>
+        <pre class="out">// proxy.js — WebSocket → TCP (Telnet). npm i ws
+const WebSocket = require('ws');
+const net = require('net');
+const wss = new WebSocket.Server({ port: 8181 });
+wss.on('connection', (ws, req) => {
+  const u = new URL(req.url, 'http://x');
+  const host = u.searchParams.get('host');
+  const port = +(u.searchParams.get('port') || 23);
+  const tcp = net.connect(port, host);
+  tcp.on('data', d => ws.readyState===1 && ws.send(d));
+  ws.on('message', m => tcp.write(m));
+  tcp.on('close', ()=>ws.close()); ws.on('close', ()=>tcp.destroy());
+  tcp.on('error', e=>{ try{ws.send('ERR '+e.message)}catch(_){ } });
+});
+console.log('Proxy Telnet en ws://127.0.0.1:8181');</pre>
+        <div class="note"><b>Comparado con SecureCRT / MobaXterm / Termius:</b> esos son programas nativos con pila TCP/SSH propia. En HTML puro replicamos la CLI por COM (real) y Telnet por proxy; para una experiencia SSH completa (claves, túneles, SFTP) se necesita un componente nativo o un gateway web.</div>
+      </div>
+    </section>
+
+    <!-- ========== SCAN ========== -->
+    <section class="page" id="page-scan">
+      <div class="note warn"><b>Limitación:</b> un HTML en el navegador no puede hacer un barrido ICMP/ARP real (no hay sockets crudos). Este escáner muestra resultados de <b>demostración</b> + explicación de cómo obtener el barrido real con el agente local de abajo.</div>
+      <div class="card">
+        <h3><span class="ic">📡</span> Escaneo de segmento IP</h3>
+        <div class="row">
+          <label class="fld"><span class="lbl">Segmento / CIDR</span><input type="text" id="scanCidr" value="192.168.1.0/24"></label>
+          <label class="fld" style="flex:0 0 160px"><span class="lbl">Tipo</span>
+            <select id="scanType"><option>Barrido rápido (ARP)</option><option>Barrido ICMP</option><option>Puertos comunes</option></select></label>
+          <button class="btn primary" id="scanBtn" style="flex:0 0 auto">▶ Escanear</button>
+        </div>
+        <div class="chips" style="margin:10px 0"><span class="chip info" id="scanInfo">Listo</span></div>
+        <table>
+          <thead><tr><th>IP</th><th>Hostname</th><th>MAC / Fabricante</th><th>Estado</th><th>Puertos</th><th>Acción</th></tr></thead>
+          <tbody id="scanTable"><tr><td colspan="6" style="color:var(--txt-dim);text-align:center;padding:20px">Ejecuta un escaneo para ver los equipos.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3><span class="ic">🤖</span> Agente local para escaneo real</h3>
+        <p class="desc">Para un escaneo real, ejecuta este agente en tu PC. La web se conecta a él igual que al proxy. Devuelve el ARP/ping sweep real del segmento.</p>
+        <pre class="out">// agente-scan.js — expone /scan?cidr=192.168.1.0/24 (Node.js)
+// npm i express   ·   usa comandos nativos del SO (arp, ping)
+const { exec } = require('child_process');
+require('express')().get('/scan', (req,res)=>{
+  const cmd = process.platform==='win32' ? 'arp -a' : 'arp -n';
+  exec(cmd,(e,out)=>res.set('Access-Control-Allow-Origin','*').send(out||''));
+}).listen(8282, ()=>console.log('Agente scan en http://127.0.0.1:8282'));</pre>
+      </div>
+    </section>
+
+    <!-- ========== WIFI ========== -->
+    <section class="page" id="page-wifi">
+      <div class="note warn"><b>Limitación:</b> Chrome no expone escaneo WiFi (SSID, RSSI, canales) a páginas web por privacidad. Los datos mostrados son de <b>demostración realista</b>. Para captura real usa un adaptador + agente (nota al pie) o herramientas como WiFi Analyzer en Android.</div>
+      <div class="grid g2">
+        <div class="card">
+          <h3><span class="ic">📶</span> Redes disponibles</h3>
+          <button class="btn sm ghost" onclick="wifi.rescan()" style="margin-bottom:10px">🔄 Reescanear</button>
+          <table>
+            <thead><tr><th>SSID</th><th>Canal</th><th>Banda</th><th>Señal</th><th>Seguridad</th></tr></thead>
+            <tbody id="wifiTable"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3><span class="ic">📊</span> Ocupación de canales (2.4 GHz)</h3>
+          <p class="desc">Altura = nº de redes + señal agregada. Busca el canal menos saturado (1, 6, 11).</p>
+          <div class="channels" id="wifiChannels"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="ic">🌡️</span> Mapa de calor de cobertura</h3>
+        <p class="desc">Simulación de intensidad por zona. Verde = buena señal, rojo = débil. Mueve el "AP" para recalcular.</p>
+        <div class="row" style="margin-bottom:12px">
+          <label class="fld" style="flex:0 0 200px"><span class="lbl">Potencia AP</span><input type="range" id="apPower" min="30" max="100" value="70" oninput="wifi.heat()"></label>
+          <label class="fld" style="flex:0 0 220px"><span class="lbl">Posición X del AP</span><input type="range" id="apX" min="0" max="9" value="4" oninput="wifi.heat()"></label>
+          <label class="fld" style="flex:0 0 220px"><span class="lbl">Posición Y del AP</span><input type="range" id="apY" min="0" max="9" value="4" oninput="wifi.heat()"></label>
+        </div>
+        <div class="heat" id="heatmap"></div>
+      </div>
+    </section>
+
+    <!-- ========== BUILDER ========== -->
+    <section class="page" id="page-builder">
+      <div class="note real"><b>100% funcional:</b> este generador produce configuración lista para pegar en la CLI. Rellena los enunciados (IP WAN/LAN/Loopback, interfaces, OSPF, contraseñas) y genera el script completo para Cisco IOS o Huawei VRP.</div>
+      <div class="grid g2">
+        <div class="card">
+          <h3><span class="ic">⚙️</span> Datos del equipo</h3>
+          <div class="row">
+            <label class="fld"><span class="lbl">Vendor</span>
+              <select id="bVendor"><option value="cisco">Cisco IOS</option><option value="huawei">Huawei VRP</option></select></label>
+            <label class="fld"><span class="lbl">Hostname</span><input type="text" id="bHost" value="R1"></label>
+          </div>
+          <details class="acc" open><summary>🌍 Interfaz WAN <span class="arw">▸</span></summary><div class="body">
+            <div class="row">
+              <label class="fld"><span class="lbl">Interfaz</span><input type="text" id="wanIf" value="GigabitEthernet0/0"></label>
+              <label class="fld"><span class="lbl">IP WAN</span><input type="text" id="wanIp" placeholder="200.1.1.2"></label>
+              <label class="fld"><span class="lbl">Máscara</span><input type="text" id="wanMask" value="255.255.255.252"></label>
+            </div>
+            <label class="fld"><span class="lbl">Gateway WAN (ruta por defecto, opcional)</span><input type="text" id="wanGw" placeholder="200.1.1.1"></label>
+          </div></details>
+          <details class="acc" open><summary>🏠 Interfaz LAN <span class="arw">▸</span></summary><div class="body">
+            <div class="row">
+              <label class="fld"><span class="lbl">Interfaz</span><input type="text" id="lanIf" value="GigabitEthernet0/1"></label>
+              <label class="fld"><span class="lbl">IP LAN</span><input type="text" id="lanIp" placeholder="192.168.10.1"></label>
+              <label class="fld"><span class="lbl">Máscara</span><input type="text" id="lanMask" value="255.255.255.0"></label>
+            </div>
+            <label class="switch"><input type="checkbox" id="lanDhcp" checked><span class="track"></span> LAN con DHCP (servidor)</label>
+          </div></details>
+          <details class="acc"><summary>🔁 Loopback <span class="arw">▸</span></summary><div class="body">
+            <div class="row">
+              <label class="fld"><span class="lbl">Nº</span><input type="text" id="loId" value="0"></label>
+              <label class="fld"><span class="lbl">IP Loopback</span><input type="text" id="loIp" placeholder="1.1.1.1"></label>
+              <label class="fld"><span class="lbl">Máscara</span><input type="text" id="loMask" value="255.255.255.255"></label>
+            </div>
+          </div></details>
+          <details class="acc"><summary>🧵 Subinterfaz / VLAN (opcional) <span class="arw">▸</span></summary><div class="body">
+            <div class="row">
+              <label class="fld"><span class="lbl">VLAN ID</span><input type="text" id="subVlan" placeholder="10"></label>
+              <label class="fld"><span class="lbl">IP</span><input type="text" id="subIp" placeholder="192.168.20.1"></label>
+              <label class="fld"><span class="lbl">Máscara</span><input type="text" id="subMask" placeholder="255.255.255.0"></label>
+            </div>
+          </div></details>
+        </div>
+
+        <div class="card">
+          <h3><span class="ic">🧭</span> Enrutamiento y seguridad</h3>
+          <details class="acc" open><summary>🧭 OSPF <span class="arw">▸</span></summary><div class="body">
+            <label class="switch"><input type="checkbox" id="ospfOn" checked><span class="track"></span> Habilitar OSPF</label>
+            <div class="row" style="margin-top:10px">
+              <label class="fld"><span class="lbl">Proceso</span><input type="text" id="ospfPid" value="1"></label>
+              <label class="fld"><span class="lbl">Área</span><input type="text" id="ospfArea" value="0"></label>
+              <label class="fld"><span class="lbl">Router-ID</span><input type="text" id="ospfRid" placeholder="1.1.1.1"></label>
+            </div>
+          </div></details>
+          <details class="acc"><summary>🧭 Otros protocolos <span class="arw">▸</span></summary><div class="body">
+            <label class="switch"><input type="checkbox" id="staticOn" checked><span class="track"></span> Ruta estática por defecto (0.0.0.0 → gateway WAN)</label><br><br>
+            <label class="switch"><input type="checkbox" id="natOn" checked><span class="track"></span> NAT/PAT (LAN → WAN, overload)</label>
+          </div></details>
+          <details class="acc" open><summary>🔐 Contraseñas y acceso <span class="arw">▸</span></summary><div class="body">
+            <div class="row">
+              <label class="fld"><span class="lbl">Enable secret</span><input type="text" id="pEnable" placeholder="Cisco123"></label>
+              <label class="fld"><span class="lbl">Consola</span><input type="text" id="pCon" placeholder="ConPass"></label>
+            </div>
+            <div class="row">
+              <label class="fld"><span class="lbl">VTY / remoto</span><input type="text" id="pVty" placeholder="VtyPass"></label>
+              <label class="fld"><span class="lbl">Usuario admin</span><input type="text" id="pUser" value="admin"></label>
+            </div>
+            <label class="switch"><input type="checkbox" id="sshOn" checked><span class="track"></span> Habilitar SSH (dominio + RSA)</label><br><br>
+            <label class="fld"><span class="lbl">Dominio (para SSH)</span><input type="text" id="domain" value="zenon.local"></label>
+          </div></details>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="ic">📄</span> Cargar configuración modelo</h3>
+        <p class="desc">Carga un archivo <code>.txt/.cfg</code> con una config de referencia. Se usará como plantilla y se sustituirán las IP por las que escribiste arriba (marca con <code>{{WAN}}</code>, <code>{{LAN}}</code>, <code>{{LOOP}}</code> o deja que detecte las IP del texto).</p>
+        <div class="row">
+          <input type="file" id="tplFile" accept=".txt,.cfg,.conf,.log" style="padding:7px">
+          <button class="btn" onclick="builder.applyTemplate()" style="flex:0 0 auto">Aplicar plantilla</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:12px">
+          <button class="btn primary" onclick="builder.generate()">⚡ Generar configuración</button>
+          <button class="btn" onclick="builder.copy()">📋 Copiar</button>
+          <button class="btn" onclick="builder.download()">💾 Descargar .cfg</button>
+          <button class="btn ghost" onclick="builder.toSerial()">➡️ Enviar a consola COM</button>
+        </div>
+        <pre class="out" id="builderOut">! La configuración generada aparecerá aquí...</pre>
+        <div class="note warn" style="margin-top:12px"><b>Antes de aplicar en producción:</b> revisa el script. El botón "Enviar a consola COM" escribe los comandos uno a uno por el puerto serie abierto en la pestaña Consola. Verifica que estás en el equipo correcto.</div>
+      </div>
+    </section>
+
+    <!-- ========== RECOVERY ========== -->
+    <section class="page" id="page-recovery">
+      <div class="note warn"><b>Uso autorizado únicamente.</b> Esta sección cubre <b>recuperación de acceso a equipos propios/administrados</b> cuando se pierde la contraseña: el procedimiento oficial del fabricante (requiere acceso físico por consola) y el decodificador de contraseñas tipo‑7 de Cisco (para recuperar claves de tus propias configuraciones). No es una herramienta de intrusión y no automatiza ataques contra equipos de terceros.</div>
+
+      <div class="grid g2">
+        <div class="card">
+          <h3><span class="ic">🔓</span> Decodificador Cisco Type 7</h3>
+          <p class="desc">El "tipo 7" es una codificación reversible (no un hash). Sirve para recuperar la contraseña de una línea <code>password 7 ...</code> de tu propio archivo de configuración.</p>
+          <label class="fld"><span class="lbl">Hash tipo 7 (p. ej. 0822455D0A16)</span><input type="text" id="t7in" placeholder="0822455D0A16"></label>
+          <div class="row">
+            <button class="btn primary" onclick="recovery.decode7()">Decodificar</button>
+            <button class="btn ghost" onclick="recovery.encode7()">Codificar (tipo 7)</button>
+          </div>
+          <pre class="out" id="t7out" style="max-height:120px">Resultado...</pre>
+          <div class="note">Nota: contraseñas <code>secret 5/8/9</code> (MD5/scrypt/PBKDF2) <b>no</b> son reversibles. Para esas sólo cabe restablecerlas con el procedimiento de recuperación →</div>
+        </div>
+
+        <div class="card">
+          <h3><span class="ic">🛠️</span> Recuperación de acceso por consola</h3>
+          <label class="fld"><span class="lbl">Plataforma</span>
+            <select id="recPlat" onchange="recovery.showProc()">
+              <option value="ios">Cisco IOS (router 19xx/29xx/ISR)</option>
+              <option value="iossw">Cisco Catalyst (switch)</option>
+              <option value="huawei">Huawei VRP (AR/S)</option>
+            </select></label>
+          <pre class="out" id="recProc" style="max-height:340px"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== WIRELESS ========== -->
+    <section class="page" id="page-wireless">
+      <div class="note"><b>Gestión de radioenlaces.</b> Accesos rápidos a las interfaces de gestión de los equipos de enlace inalámbrico más comunes + referencia de puertos/credenciales por defecto. La web abre la GUI del equipo; la configuración fina se hace en su propia interfaz o por la consola de este toolkit.</div>
+      <div class="card">
+        <h3><span class="ic">🛰️</span> Equipos gestionados</h3>
+        <div class="row" style="margin-bottom:12px">
+          <input type="text" id="wlIp" placeholder="IP de gestión del equipo (ej. 192.168.1.50)">
+          <button class="btn primary" onclick="wireless.open()" style="flex:0 0 auto">🌐 Abrir GUI</button>
+          <button class="btn ghost" onclick="wireless.console()" style="flex:0 0 auto">🖥️ Telnet</button>
+        </div>
+        <div class="grid g3" id="wlCards"></div>
+      </div>
+      <div class="card">
+        <h3><span class="ic">📋</span> Checklist de alineación de radioenlace</h3>
+        <div id="wlChecklist"></div>
+      </div>
+    </section>
+
+    <!-- ========== TOOLS ========== -->
+    <section class="page" id="page-tools">
+      <div class="grid g2">
+        <div class="card">
+          <h3><span class="ic">🧮</span> Calculadora de subredes</h3>
+          <div class="row">
+            <label class="fld"><span class="lbl">IP</span><input type="text" id="subIpc" value="192.168.10.0"></label>
+            <label class="fld" style="flex:0 0 110px"><span class="lbl">Prefijo</span>
+              <select id="subPfx"></select></label>
+            <button class="btn primary" onclick="tools.subnet()" style="flex:0 0 auto">Calcular</button>
+          </div>
+          <pre class="out" id="subOut" style="max-height:260px">Resultado...</pre>
+        </div>
+        <div class="card">
+          <h3><span class="ic">🔁</span> Conversores</h3>
+          <label class="fld"><span class="lbl">Máscara ↔ Prefijo ↔ Wildcard</span><input type="text" id="convIn" value="255.255.255.0" oninput="tools.convert()"></label>
+          <pre class="out" id="convOut" style="max-height:120px"></pre>
+          <div class="road-div"></div>
+          <h3 style="font-size:13px"><span class="ic">⏱️</span> Ping continuo (vía agente)</h3>
+          <div class="row">
+            <input type="text" id="pingHost" placeholder="8.8.8.8">
+            <button class="btn" onclick="tools.ping()" style="flex:0 0 auto">Ping</button>
+          </div>
+          <pre class="out" id="pingOut" style="max-height:120px;margin-top:10px"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== PERMISOS ========== -->
+    <section class="page" id="page-permisos">
+      <div class="note warn"><b>Importante:</b> por seguridad, ningún archivo HTML en el navegador puede modificar el Firewall de Windows ni el antivirus. Esta pestaña te da un <b>asistente de permisos</b>: diagnóstico, los comandos exactos a ejecutar (como administrador) y las reglas a crear para que el toolkit, el proxy y las sesiones no queden bloqueados.</div>
+      <div class="grid g2">
+        <div class="card">
+          <h3><span class="ic">🩺</span> Diagnóstico de conectividad</h3>
+          <div id="diag"></div>
+          <button class="btn primary wide" onclick="permisos.diag()" style="margin-top:10px">▶ Ejecutar diagnóstico</button>
+        </div>
+        <div class="card">
+          <h3><span class="ic">🛡️</span> Reglas de Firewall (Windows)</h3>
+          <p class="desc">Ejecuta en <b>PowerShell como administrador</b>. Abre los puertos que usa el toolkit (proxy 8181, agente 8282) y los de gestión.</p>
+          <pre class="out">netsh advfirewall firewall add rule name="Zenon Proxy" dir=in action=allow protocol=TCP localport=8181
+netsh advfirewall firewall add rule name="Zenon Agente" dir=in action=allow protocol=TCP localport=8282
+netsh advfirewall firewall add rule name="Zenon Telnet" dir=out action=allow protocol=TCP remoteport=23
+netsh advfirewall firewall add rule name="Zenon SSH" dir=out action=allow protocol=TCP remoteport=22</pre>
+          <button class="btn sm" onclick="copyText(this.previousElementSibling.textContent,'Reglas copiadas')">📋 Copiar reglas</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="ic">✅</span> Lista de verificación de permisos</h3>
+        <div id="permList"></div>
+      </div>
+      <div class="card">
+        <h3><span class="ic">🤖</span> Android</h3>
+        <div class="acc-group">
+          <details class="acc"><summary>Permisos en Android <span class="arw">▸</span></summary><div class="body">
+            En Android, Chrome ejecuta este HTML en un entorno aislado. Para operar la red necesitas: 1) desactivar el ahorro de datos para Chrome, 2) permitir "red local" si tu versión lo pide, 3) para COM serie usa un cable OTG USB‑Serial (soporte Web Serial limitado; alternativa: la app Serial USB Terminal). El escaneo WiFi real en Android se hace mejor con apps dedicadas; este toolkit sirve como panel de configuración y consola.
+          </div></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== ETHERNET ========== -->
+    <section class="page" id="page-ethernet">
+      <div class="note warn"><b>Limitación:</b> cambiar la negociación de velocidad/dúplex del puerto Ethernet es una operación del sistema operativo/driver y <b>no</b> es accesible desde el navegador. Aquí tienes el asistente que genera el comando exacto y los pasos para Windows, Linux y para el lado del router.</div>
+      <div class="card">
+        <h3><span class="ic">🔌</span> Configurar negociación del adaptador</h3>
+        <div class="row">
+          <label class="fld"><span class="lbl">Sistema</span>
+            <select id="ethOs" onchange="ethernet.gen()"><option value="win">Windows</option><option value="linux">Linux</option><option value="router">Lado Router/Switch</option></select></label>
+          <label class="fld"><span class="lbl">Adaptador / Interfaz</span><input type="text" id="ethIf" value="Ethernet" oninput="ethernet.gen()"></label>
+          <label class="fld"><span class="lbl">Velocidad</span>
+            <select id="ethSpeed" onchange="ethernet.gen()">
+              <option value="auto">Autonegociación</option>
+              <option value="10h">10 Mbps Half</option><option value="10f">10 Mbps Full</option>
+              <option value="100h">100 Mbps Half</option><option value="100f">100 Mbps Full</option>
+              <option value="1000f">1 Gbps Full</option></select></label>
+        </div>
+        <pre class="out" id="ethOut"></pre>
+        <button class="btn sm" onclick="copyText(document.getElementById('ethOut').textContent,'Comando copiado')">📋 Copiar</button>
+        <div class="note" style="margin-top:12px">Regla de oro: ambos extremos deben coincidir. Si un lado está en auto y el otro forzado, aparece <b>duplex mismatch</b> (errores CRC, lentitud). Lo normal hoy es dejar <b>auto/auto</b> salvo equipos antiguos.</div>
+      </div>
+    </section>
+
+    <!-- ========== SETTINGS ========== -->
+    <section class="page" id="page-settings">
+      <div class="card">
+        <h3><span class="ic">🎨</span> Tema y apariencia</h3>
+        <p class="desc">Estética técnica con motivos de motociclismo touring. Personaliza color, preset y densidad. Se guarda en tu dispositivo.</p>
+        <label class="fld"><span class="lbl">Preset de ruta</span></label>
+        <div class="chips" id="presets" style="margin-bottom:16px"></div>
+        <label class="fld"><span class="lbl">Color de acento</span></label>
+        <div class="chips" id="swatches" style="margin-bottom:8px"></div>
+        <div class="row" style="margin-top:6px">
+          <label class="fld" style="flex:0 0 200px"><span class="lbl">Color personalizado</span><input type="color" id="customColor" value="#ff8a1e" style="height:42px;padding:3px"></label>
+          <label class="fld" style="flex:0 0 200px"><span class="lbl">Fuente de interfaz</span>
+            <select id="fontSel"><option value="'Segoe UI',system-ui,sans-serif">Segoe / Sistema</option><option value="var(--mono)">Monoespaciada</option><option value="Georgia,serif">Serif</option></select></label>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="ic">🏍️</span> Motivos touring</h3>
+        <label class="switch"><input type="checkbox" id="optGauge" checked onchange="settings.apply()"><span class="track"></span> Velocímetros tipo tablero de moto</label><br><br>
+        <label class="switch"><input type="checkbox" id="optRoad" checked onchange="settings.apply()"><span class="track"></span> Divisores estilo línea de carretera</label><br><br>
+        <label class="switch"><input type="checkbox" id="optChrome" checked onchange="settings.apply()"><span class="track"></span> Acentos cromados</label>
+      </div>
+      <div class="card">
+        <h3><span class="ic">💾</span> Datos</h3>
+        <div class="row">
+          <button class="btn" onclick="settings.export()">⬇️ Exportar ajustes</button>
+          <label class="btn ghost" style="cursor:pointer">⬆️ Importar<input type="file" id="impSettings" accept=".json" hidden></label>
+          <button class="btn ghost" onclick="settings.reset()">↺ Restablecer</button>
+        </div>
+      </div>
+    </section>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div>
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+/* ===================== UTIL ===================== */
+const $ = id => document.getElementById(id);
+const el = (t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e;};
+function toast(msg,type=''){const t=el('div','toast '+type);t.textContent=msg;$('toasts').appendChild(t);setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),250)},3200);}
+function copyText(txt,msg='Copiado'){navigator.clipboard?.writeText(txt).then(()=>toast(msg,'ok'),()=>toast('No se pudo copiar','bad'));}
+function store(k,v){try{localStorage.setItem('zcp_'+k,JSON.stringify(v))}catch(e){}}
+function load(k,d){try{const v=localStorage.getItem('zcp_'+k);return v?JSON.parse(v):d}catch(e){return d}}
+
+/* ===================== NAV ===================== */
+const titles={dash:['Panel de Enlaces','Estado operativo estilo topología'],terminal:['Consola','SSH · Telnet · Puerto COM/Serie'],scan:['Escáner de Red IP','Descubrimiento de equipos en el segmento'],wifi:['Análisis WiFi','Canales, cobertura y mapa de calor'],builder:['Plantillas de Router','Generador de configuración WAN/LAN/OSPF'],recovery:['Recuperar Contraseñas','Procedimientos autorizados de acceso'],wireless:['Enlaces Inalámbricos','RADWIN · Aviat · Tsunami · Ericsson · Huawei'],tools:['Herramientas IP','Subredes, conversores, ping'],permisos:['Permisos / Firewall','Asistente de permisos del sistema'],ethernet:['Puerto Ethernet','Negociación de velocidad y dúplex'],settings:['Personalización','Tema touring y ajustes']};
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  const p=b.dataset.page;
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  $('page-'+p).classList.add('active');
+  $('pageTitle').childNodes[0].nodeValue=titles[p][0];
+  $('pageSub').textContent=titles[p][1];
+  $('sidebar').classList.remove('open');$('backdrop').classList.remove('show');
+  window.scrollTo(0,0);
+});
+$('menuBtn').onclick=()=>{$('sidebar').classList.toggle('open');$('backdrop').classList.toggle('show');};
+$('backdrop').onclick=()=>{$('sidebar').classList.remove('open');$('backdrop').classList.remove('show');};
+
+/* ===================== IP HELPERS ===================== */
+function ipToInt(ip){return ip.split('.').reduce((a,o)=>(a<<8)+(+o),0)>>>0;}
+function intToIp(n){return [n>>>24,n>>16&255,n>>8&255,n&255].join('.');}
+function maskToPfx(m){return ipToInt(m).toString(2).replace(/0+$/,'').length;}
+function pfxToMask(p){return intToIp(p===0?0:(0xffffffff<<(32-p))>>>0);}
+function wildcard(m){return intToIp(~ipToInt(m)>>>0);}
+function netAddr(ip,m){return intToIp(ipToInt(ip)&ipToInt(m));}
+function validIp(ip){return /^(\d{1,3}\.){3}\d{1,3}$/.test(ip)&&ip.split('.').every(o=>+o<256);}
+
+/* ===================== DASHBOARD ===================== */
+const ifaces=[
+  {n:'Gi0/0 (WAN)',st:'up',sp:1000,dup:'Full'},
+  {n:'Gi0/1 (LAN)',st:'traffic',sp:1000,dup:'Full'},
+  {n:'Gi0/2',st:'up',sp:100,dup:'Full'},
+  {n:'Fa0/0',st:'down',sp:0,dup:'—'},
+  {n:'Se0/0/0 (WAN2)',st:'up',sp:10,dup:'Full'},
+];
+function renderIfaces(){
+  $('ifaceTable').innerHTML=ifaces.map(i=>{
+    const cl=i.st==='up'?'ok':i.st==='traffic'?'warn':'bad';
+    const stTxt=i.st==='up'?'Operativo':i.st==='traffic'?'Tráfico':'Caído';
+    const tx=i.st==='down'?'—':(Math.random()*i.sp*.6).toFixed(0)+'/'+(Math.random()*i.sp*.4).toFixed(0)+' Mbps';
+    const err=i.st==='down'?'—':(Math.random()<.2?'<span style="color:var(--warn)">'+Math.floor(Math.random()*8)+'</span>':'0');
+    return `<tr><td style="font-family:var(--mono)">${i.n}</td><td><span class="chip ${cl}">● ${stTxt}</span></td><td>${i.sp?i.sp+' Mbps':'—'}</td><td>${i.dup}</td><td style="font-family:var(--mono)">${tx}</td><td>${err}</td></tr>`;
+  }).join('');
+}
+function gauge(label,speed,max){
+  const pct=Math.min(speed/max,1);const ang=-120+pct*240;
+  const col=speed===0?'var(--bad)':pct>.66?'var(--ok)':pct>.33?'var(--warn)':'var(--info)';
+  return `<div class="gauge"><svg viewBox="0 0 100 72">
+    <path d="M12 64 A40 40 0 1 1 88 64" fill="none" stroke="var(--line)" stroke-width="8" stroke-linecap="round"/>
+    <path d="M12 64 A40 40 0 1 1 88 64" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${pct*188} 999"/>
+    <g transform="translate(50,56) rotate(${ang})"><line x1="0" y1="0" x2="0" y2="-34" stroke="${col}" stroke-width="3" stroke-linecap="round"/></g>
+    <circle cx="50" cy="56" r="4" fill="var(--chrome)"/></svg>
+    <div class="val" style="color:${col}">${speed?speed:'DOWN'}</div><div class="cap">${label}${speed?' Mbps':''}</div></div>`;
+}
+function renderGauges(){
+  if(!$('optGauge')?.checked){$('gauges').innerHTML='<p class="desc">Velocímetros desactivados en Personalización.</p>';return;}
+  $('gauges').innerHTML=ifaces.map(i=>gauge(i.n.split(' ')[0],i.sp,1000)).join('');
+}
+// Topology
+const nodes=[
+  {id:'net',ic:'☁️',lbl:'Internet',x:50,y:16,st:'up'},
+  {id:'r1',ic:'🖧',lbl:'Router WAN',x:50,y:45,st:'traffic'},
+  {id:'sw',ic:'🔀',lbl:'Switch Core',x:50,y:74,st:'up'},
+  {id:'ap',ic:'📶',lbl:'AP / Radio',x:22,y:74,st:'up'},
+  {id:'srv',ic:'🖥️',lbl:'Servidor',x:78,y:74,st:'down'},
+];
+const edges=[['net','r1'],['r1','sw'],['sw','ap'],['sw','srv']];
+function renderTopo(){
+  const topo=$('topo');topo.querySelectorAll('.node').forEach(n=>n.remove());
+  nodes.forEach(n=>{
+    const d=el('div','node '+n.st);d.style.left=n.x+'%';d.style.top=n.y+'%';d.dataset.id=n.id;
+    const stTxt=n.st==='up'?'<span style="color:var(--ok)">operativo</span>':n.st==='traffic'?'<span style="color:var(--accent)">tráfico</span>':'<span style="color:var(--bad)">caído</span>';
+    d.innerHTML=`<div class="box"><div class="ic">${n.ic}</div></div><div class="lbl">${n.lbl}</div><div class="st">${stTxt}</div>`;
+    makeDraggable(d,n);topo.appendChild(d);
+  });
+  drawLinks();
+}
+function drawLinks(){
+  const svg=$('links');const W=$('topo').clientWidth,H=$('topo').clientHeight;
+  svg.innerHTML=edges.map(([a,b])=>{
+    const na=nodes.find(n=>n.id===a),nb=nodes.find(n=>n.id===b);
+    const x1=na.x/100*W,y1=na.y/100*H,x2=nb.x/100*W,y2=nb.y/100*H;
+    const down=na.st==='down'||nb.st==='down';
+    const traffic=na.st==='traffic'||nb.st==='traffic';
+    const col=down?'#ff5564':traffic?'#ff8a1e':'#36d17a';
+    const dash=down?'4 5':traffic?'8 6':'0';
+    const anim=traffic&&!down?`<animate attributeName="stroke-dashoffset" from="14" to="0" dur="0.6s" repeatCount="indefinite"/>`:'';
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="2.5" stroke-dasharray="${dash}" opacity="${down?.5:.9}">${anim}</line>`;
+  }).join('');
+}
+function makeDraggable(d,n){
+  let drag=false;
+  const start=e=>{drag=true;d.style.cursor='grabbing';e.preventDefault();};
+  const move=e=>{if(!drag)return;const t=$('topo').getBoundingClientRect();const cx=(e.touches?e.touches[0].clientX:e.clientX);const cy=(e.touches?e.touches[0].clientY:e.clientY);n.x=Math.max(6,Math.min(94,(cx-t.left)/t.width*100));n.y=Math.max(8,Math.min(92,(cy-t.top)/t.height*100));d.style.left=n.x+'%';d.style.top=n.y+'%';drawLinks();};
+  const end=()=>{drag=false;d.style.cursor='grab';};
+  d.addEventListener('mousedown',start);d.addEventListener('touchstart',start,{passive:false});
+  window.addEventListener('mousemove',move);window.addEventListener('touchmove',move,{passive:false});
+  window.addEventListener('mouseup',end);window.addEventListener('touchend',end);
+}
+const simulate={timer:null,running:true,
+  tick(){
+    // random traffic fluctuation
+    ifaces.forEach(i=>{if(i.st!=='down'&&Math.random()<.3){i.st=Math.random()<.5?'traffic':'up';}});
+    nodes.forEach(n=>{if(n.id!=='srv'&&Math.random()<.25)n.st=Math.random()<.4?'traffic':'up';});
+    $('kTraffic').textContent=(600+Math.floor(Math.random()*500))+' Mbps';
+    $('kLat').textContent=(2+Math.random()*6).toFixed(1)+' ms';
+    renderIfaces();renderGauges();renderTopo();
+  },
+  toggle(){this.running=!this.running;$('simBtn').textContent=this.running?'⏸ Pausar animación':'▶ Reanudar animación';if(this.running)this.start();else clearInterval(this.timer);},
+  start(){clearInterval(this.timer);this.timer=setInterval(()=>this.tick(),2500);}
+};
+
+/* ===================== SERIAL (Web Serial real) ===================== */
+let serialPort=null,serialWriter=null,serialReader=null,keepReading=false;
+function termLog(id,txt,cls=''){const t=$(id);const s=el('span',cls);s.textContent=txt;t.appendChild(s);t.scrollTop=t.scrollHeight;}
+$('serialConnect').onclick=async()=>{
+  if(!('serial'in navigator)){toast('Web Serial no disponible (usa Chrome/Edge escritorio)','bad');termLog('serialTerm','\n[!] Web Serial no soportado en este navegador/dispositivo.\n','err');return;}
+  try{
+    if(serialPort){await disconnectSerial();return;}
+    serialPort=await navigator.serial.requestPort();
+    await serialPort.open({baudRate:+$('baud').value});
+    serialWriter=serialPort.writable.getWriter();
+    $('serialState').textContent='Conectado @ '+$('baud').value+' baud';$('serialState').className='chip ok';
+    $('serialConnect').textContent='⏹ Cerrar puerto';$('globalDot').classList.add('ok');$('globalStatus').textContent='COM activo';
+    termLog('serialTerm','\n[✓] Puerto abierto.\n','sys');
+    keepReading=true;readSerial();
+  }catch(e){termLog('serialTerm','\n[!] '+e.message+'\n','err');toast('No se abrió el puerto','bad');serialPort=null;}
+};
+async function readSerial(){
+  const dec=new TextDecoder();
+  try{
+    while(serialPort&&serialPort.readable&&keepReading){
+      serialReader=serialPort.readable.getReader();
+      try{while(true){const{value,done}=await serialReader.read();if(done)break;if(value)termLog('serialTerm',dec.decode(value));}}
+      finally{serialReader.releaseLock();}
+    }
+  }catch(e){termLog('serialTerm','\n[!] '+e.message+'\n','err');}
+}
+async function disconnectSerial(){
+  keepReading=false;
+  try{serialReader&&await serialReader.cancel();}catch(e){}
+  try{serialWriter&&serialWriter.releaseLock();}catch(e){}
+  try{serialPort&&await serialPort.close();}catch(e){}
+  serialPort=serialWriter=serialReader=null;
+  $('serialState').textContent='Desconectado';$('serialState').className='chip';
+  $('serialConnect').textContent='🔗 Abrir puerto COM';$('globalDot').classList.remove('ok');$('globalStatus').textContent='Sin sesión';
+  termLog('serialTerm','\n[✓] Puerto cerrado.\n','sys');
+}
+async function serialWrite(txt){
+  if(!serialWriter){toast('Abre primero el puerto COM','warn');return;}
+  const eol=$('eol').value.replace('\\r','\r').replace('\\n','\n');
+  await serialWriter.write(new TextEncoder().encode(txt+eol));
+  termLog('serialTerm',txt+'\n','in');
+}
+$('serialSend').onclick=()=>{const v=$('serialInput').value;if(v){serialWrite(v);$('serialInput').value='';}};
+$('serialInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('serialSend').click();});
+async function serialMacro(seq){if(!serialWriter){toast('Abre primero el puerto COM','warn');return;}await serialWriter.write(new TextEncoder().encode(seq));termLog('serialTerm','[macro]\n','sys');}
+
+/* ===================== NET (Telnet vía WebSocket proxy) ===================== */
+let ws=null;
+$('netConnect').onclick=()=>{
+  const proxy=$('wsProxy').value.trim();const host=$('netHost').value.trim();const port=$('netPort').value;
+  if($('netProto').value==='ssh'){termLog('netTerm','\n[i] SSH requiere un gateway (webssh/wetty). Telnet funciona con el proxy de ejemplo.\n','sys');}
+  if(!proxy){toast('Indica la URL del proxy WebSocket','warn');return;}
+  if(!host){toast('Indica el host','warn');return;}
+  try{
+    if(ws){ws.close();ws=null;$('netConnect').textContent='🔗 Conectar vía proxy';return;}
+    ws=new WebSocket(proxy+(proxy.includes('?')?'&':'?')+'host='+encodeURIComponent(host)+'&port='+port);
+    ws.binaryType='arraybuffer';
+    $('netState').textContent='Conectando...';$('netState').className='chip warn';
+    ws.onopen=()=>{$('netState').textContent='Conectado a '+host+':'+port;$('netState').className='chip ok';$('netConnect').textContent='⏹ Cerrar';termLog('netTerm','\n[✓] Túnel abierto a '+host+':'+port+'\n','sys');};
+    ws.onmessage=ev=>{const d=typeof ev.data==='string'?ev.data:new TextDecoder().decode(ev.data);termLog('netTerm',d);};
+    ws.onerror=()=>{termLog('netTerm','\n[!] Error de proxy. ¿Está corriendo node proxy.js?\n','err');$('netState').textContent='Error';$('netState').className='chip bad';};
+    ws.onclose=()=>{$('netState').textContent='Cerrado';$('netState').className='chip';$('netConnect').textContent='🔗 Conectar vía proxy';};
+  }catch(e){termLog('netTerm','\n[!] '+e.message+'\n','err');}
+};
+$('netSend').onclick=()=>{const v=$('netInput').value;if(ws&&ws.readyState===1){ws.send(v+'\r\n');termLog('netTerm',v+'\n','in');$('netInput').value='';}else toast('Sin conexión','warn');};
+$('netInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('netSend').click();});
+
+/* ===================== SCAN ===================== */
+const vendors=['Cisco Systems','Huawei Tech','TP-Link','Intel Corp','Dell Inc','HP Enterprise','Mikrotik','Ubiquiti','Samsung','Apple Inc'];
+const hosts=['gw-core','sw-acc-01','ap-lobby','srv-dns','pc-ing-04','printer-hp','cam-ip-12','nas-backup','phone-voip','iot-sensor'];
+$('scanBtn').onclick=()=>{
+  const cidr=$('scanCidr').value;const m=cidr.match(/^(\d+\.\d+\.\d+)\.\d+\/(\d+)$/);
+  if(!m){toast('CIDR inválido, ej. 192.168.1.0/24','bad');return;}
+  $('scanInfo').textContent='Escaneando '+cidr+'...';$('scanInfo').className='chip warn';
+  $('scanTable').innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px">⏳ Barriendo direcciones...</td></tr>';
+  setTimeout(()=>{
+    const base=m[1];const count=6+Math.floor(Math.random()*8);const rows=[];const used=new Set([1]);
+    rows.push(mkRow(base+'.1','gateway','Cisco Systems','up','22,23,80,443'));
+    for(let k=0;k<count;k++){let last;do{last=2+Math.floor(Math.random()*250)}while(used.has(last));used.add(last);
+      const up=Math.random()<.85;
+      rows.push(mkRow(base+'.'+last,hosts[Math.floor(Math.random()*hosts.length)]+'-'+last,vendors[Math.floor(Math.random()*vendors.length)],up?'up':'down',up?[22,23,80,443,8080,3389][Math.floor(Math.random()*6)]+'':'—'));}
+    $('scanTable').innerHTML=rows.join('');
+    $('scanInfo').textContent=count+1+' equipos activos de 254';$('scanInfo').className='chip ok';
+    $('kDev').textContent=count+1;
+  },1400);
+};
+function mkRow(ip,host,vend,st,ports){
+  const cl=st==='up'?'ok':'bad';
+  return `<tr><td class="ip-link" onclick="connectIp('${ip}')">${ip}</td><td>${host}</td><td style="font-size:11px">${randMac()}<br><span style="color:var(--txt-dim)">${vend}</span></td><td><span class="chip ${cl}">● ${st==='up'?'Activo':'Sin resp.'}</span></td><td style="font-family:var(--mono);font-size:11px">${ports}</td><td><button class="btn sm" onclick="connectIp('${ip}')">🖥️</button> <button class="btn sm ghost" onclick="window.open('http://${ip}','_blank')">🌐</button></td></tr>`;
+}
+function randMac(){return Array.from({length:6},()=>('0'+Math.floor(Math.random()*256).toString(16)).slice(-2)).join(':').toUpperCase();}
+function connectIp(ip){
+  document.querySelector('[data-page=terminal]').click();
+  $('netHost').value=ip;$('netProto').value='telnet';$('netPort').value=23;
+  toast('IP '+ip+' cargada en consola Telnet','ok');
+}
+
+/* ===================== WIFI ===================== */
+const wifi={
+  nets:[],
+  rescan(){
+    const names=['CLARO_HOME','MOVISTAR_5G','ENTEL-FIBRA','Red-Oficina','IoT_Garage','Vecino_2.4','Taller-Moto','GUEST-ZENON','AP-Bodega','Camping_WiFi'];
+    this.nets=names.slice(0,6+Math.floor(Math.random()*3)).map(n=>({ssid:n,ch:[1,6,11,3,9,36,44,149][Math.floor(Math.random()*8)],sig:-(35+Math.floor(Math.random()*55)),sec:['WPA2','WPA3','WPA2/WPA3','Abierta'][Math.floor(Math.random()*4)]}));
+    this.render();toast('WiFi reescaneado (demo)','info');
+  },
+  render(){
+    $('wifiTable').innerHTML=this.nets.map(n=>{
+      const band=n.ch>14?'5 GHz':'2.4 GHz';const bars=n.sig>-50?'▮▮▮▮':n.sig>-65?'▮▮▮':n.sig>-75?'▮▮':'▮';
+      const col=n.sig>-55?'var(--ok)':n.sig>-70?'var(--warn)':'var(--bad)';
+      const secCl=n.sec==='Abierta'?'bad':'ok';
+      return `<tr><td>${n.ssid}</td><td style="font-family:var(--mono)">${n.ch}</td><td>${band}</td><td style="color:${col};font-family:var(--mono)">${bars} ${n.sig} dBm</td><td><span class="chip ${secCl}">${n.sec}</span></td></tr>`;
+    }).join('');
+    // channels 2.4
+    const occ={};for(let c=1;c<=11;c++)occ[c]=0;
+    this.nets.filter(n=>n.ch<=11).forEach(n=>{occ[n.ch]+=(100+n.sig);});
+    const max=Math.max(1,...Object.values(occ));
+    $('wifiChannels').innerHTML=Object.entries(occ).map(([c,v])=>`<div class="ch"><div class="bar" style="height:${Math.max(4,v/max*120)}px"></div><div class="n">${c}</div></div>`).join('');
+    this.heat();
+  },
+  heat(){
+    const px=+$('apX').value,py=+$('apY').value,pw=+$('apPower').value/100;
+    let html='';
+    for(let y=0;y<10;y++)for(let x=0;x<10;x++){
+      const d=Math.sqrt((x-px)**2+(y-py)**2);const s=Math.max(0,1-d/(9*pw));
+      const hue=s*120;// 0 red ->120 green
+      html+=`<div class="cell" title="Señal ${Math.round(s*100)}%" style="background:hsl(${hue},70%,${18+s*32}%)"></div>`;
+    }
+    $('heatmap').innerHTML=html;
+  }
+};
+
+/* ===================== BUILDER ===================== */
+const builder={
+  tpl:null,
+  val(id){return ($(id).value||'').trim();},
+  generate(){
+    const v=$('bVendor').value;const out=v==='cisco'?this.cisco():this.huawei();
+    $('builderOut').textContent=out;toast('Configuración generada','ok');
+  },
+  cisco(){
+    const g=this.val,L=[];L.push('! === Zenón Conection Pro — Cisco IOS ===','enable','configure terminal');
+    L.push('hostname '+(g('bHost')||'R1'));
+    if(g('pEnable'))L.push('enable secret '+g('pEnable'));
+    L.push('service password-encryption');
+    if(g('pUser'))L.push('username '+g('pUser')+' privilege 15 secret '+(g('pVty')||'Admin123'));
+    if($('sshOn').checked){L.push('ip domain-name '+(g('domain')||'local'),'crypto key generate rsa modulus 2048');}
+    L.push('!');
+    // WAN
+    if(g('wanIp')){L.push('interface '+(g('wanIf')||'GigabitEthernet0/0'),' description ### WAN ###',' ip address '+g('wanIp')+' '+(g('wanMask')||'255.255.255.252'));if($('natOn').checked)L.push(' ip nat outside');L.push(' no shutdown','!');}
+    // LAN
+    if(g('lanIp')){L.push('interface '+(g('lanIf')||'GigabitEthernet0/1'),' description ### LAN ###',' ip address '+g('lanIp')+' '+(g('lanMask')||'255.255.255.0'));if($('natOn').checked)L.push(' ip nat inside');L.push(' no shutdown','!');}
+    // Subif
+    if(g('subVlan')&&g('subIp')){L.push('interface '+(g('lanIf')||'GigabitEthernet0/1')+'.'+g('subVlan'),' encapsulation dot1Q '+g('subVlan'),' ip address '+g('subIp')+' '+(g('subMask')||'255.255.255.0'),'!');}
+    // Loopback
+    if(g('loIp')){L.push('interface Loopback'+(g('loId')||'0'),' ip address '+g('loIp')+' '+(g('loMask')||'255.255.255.255'),'!');}
+    // DHCP
+    if($('lanDhcp').checked&&g('lanIp')){const net=netAddr(g('lanIp'),g('lanMask')||'255.255.255.0');L.push('ip dhcp excluded-address '+g('lanIp'),'ip dhcp pool LAN-POOL',' network '+net+' '+(g('lanMask')||'255.255.255.0'),' default-router '+g('lanIp'),' dns-server 8.8.8.8 1.1.1.1','!');}
+    // NAT
+    if($('natOn').checked&&g('lanIp')){const net=netAddr(g('lanIp'),g('lanMask')||'255.255.255.0');const wc=wildcard(g('lanMask')||'255.255.255.0');L.push('access-list 1 permit '+net+' '+wc,'ip nat inside source list 1 interface '+(g('wanIf')||'GigabitEthernet0/0')+' overload','!');}
+    // Routing
+    if($('staticOn').checked&&g('wanGw'))L.push('ip route 0.0.0.0 0.0.0.0 '+g('wanGw'),'!');
+    if($('ospfOn').checked){L.push('router ospf '+(g('ospfPid')||'1'));if(g('ospfRid'))L.push(' router-id '+g('ospfRid'));
+      [['wanIp','wanMask'],['lanIp','lanMask'],['loIp','loMask']].forEach(([ip,mk])=>{if(g(ip)){const net=netAddr(g(ip),g(mk)||'255.255.255.255');const wc=wildcard(g(mk)||'255.255.255.255');L.push(' network '+net+' '+wc+' area '+(g('ospfArea')||'0'));}});L.push('!');}
+    // Lines
+    L.push('line console 0');if(g('pCon'))L.push(' password '+g('pCon'),' login');L.push(' logging synchronous','!','line vty 0 4');
+    if(g('pUser')){L.push(' login local');}else if(g('pVty')){L.push(' password '+g('pVty'),' login');}
+    L.push(' transport input '+($('sshOn').checked?'ssh telnet':'telnet'),'!');
+    L.push('end','write memory');
+    return L.join('\n');
+  },
+  huawei(){
+    const g=this.val,L=[];L.push('# === Zenón Conection Pro — Huawei VRP ===','system-view');
+    L.push('sysname '+(g('bHost')||'R1'),'#');
+    if(g('pUser')){L.push('aaa',' local-user '+g('pUser')+' password irreversible-cipher '+(g('pVty')||'Admin@123'),' local-user '+g('pUser')+' privilege level 15',' local-user '+g('pUser')+' service-type telnet ssh','#');}
+    if(g('wanIp')){L.push('interface '+(g('wanIf')||'GigabitEthernet0/0/0'),' description ### WAN ###',' ip address '+g('wanIp')+' '+(g('wanMask')||'255.255.255.252'),'#');}
+    if(g('lanIp')){L.push('interface '+(g('lanIf')||'GigabitEthernet0/0/1'),' description ### LAN ###',' ip address '+g('lanIp')+' '+(g('lanMask')||'255.255.255.0'));if($('lanDhcp').checked)L.push(' dhcp select global');L.push('#');}
+    if(g('subVlan')&&g('subIp')){L.push('interface '+(g('lanIf')||'GigabitEthernet0/0/1')+'.'+g('subVlan'),' dot1q termination vid '+g('subVlan'),' ip address '+g('subIp')+' '+(g('subMask')||'255.255.255.0'),' arp broadcast enable','#');}
+    if(g('loIp')){L.push('interface LoopBack'+(g('loId')||'0'),' ip address '+g('loIp')+' '+(g('loMask')||'255.255.255.255'),'#');}
+    if($('lanDhcp').checked&&g('lanIp')){const net=netAddr(g('lanIp'),g('lanMask')||'255.255.255.0');L.push('dhcp enable','ip pool LAN',' network '+net+' mask '+(g('lanMask')||'255.255.255.0'),' gateway-list '+g('lanIp'),' dns-list 8.8.8.8','#');}
+    if($('natOn').checked&&g('wanIp')){L.push('acl 2000',' rule 5 permit source '+netAddr(g('lanIp'),g('lanMask')||'255.255.255.0')+' '+wildcard(g('lanMask')||'255.255.255.0'),'#','interface '+(g('wanIf')||'GigabitEthernet0/0/0'),' nat outbound 2000','#');}
+    if($('staticOn').checked&&g('wanGw'))L.push('ip route-static 0.0.0.0 0.0.0.0 '+g('wanGw'),'#');
+    if($('ospfOn').checked){L.push('ospf '+(g('ospfPid')||'1')+(g('ospfRid')?' router-id '+g('ospfRid'):''),' area '+(g('ospfArea')||'0')+'.0.0.0');
+      [['wanIp','wanMask'],['lanIp','lanMask'],['loIp','loMask']].forEach(([ip,mk])=>{if(g(ip)){L.push('  network '+netAddr(g(ip),g(mk)||'255.255.255.255')+' '+wildcard(g(mk)||'255.255.255.255'));}});L.push('#');}
+    L.push('user-interface console 0',' authentication-mode '+(g('pCon')?'password':'aaa'));if(g('pCon'))L.push(' set authentication password cipher '+g('pCon'));
+    L.push('user-interface vty 0 4',' authentication-mode aaa',' protocol inbound '+($('sshOn').checked?'all':'telnet'),'#');
+    L.push('return','save');
+    return L.join('\n');
+  },
+  applyTemplate(){
+    const f=$('tplFile').files[0];if(!f){toast('Elige un archivo de config','warn');return;}
+    const r=new FileReader();r.onload=()=>{
+      let t=r.result;
+      t=t.replace(/\{\{WAN\}\}/g,this.val('wanIp')).replace(/\{\{LAN\}\}/g,this.val('lanIp')).replace(/\{\{LOOP\}\}/g,this.val('loIp'))
+          .replace(/\{\{WANMASK\}\}/g,this.val('wanMask')).replace(/\{\{LANMASK\}\}/g,this.val('lanMask')).replace(/\{\{HOST\}\}/g,this.val('bHost'));
+      $('builderOut').textContent='! === Plantilla aplicada con tus IP ===\n'+t;toast('Plantilla aplicada','ok');
+    };r.readAsText(f);
+  },
+  copy(){copyText($('builderOut').textContent,'Config copiada');},
+  download(){const b=new Blob([$('builderOut').textContent],{type:'text/plain'});const a=el('a');a.href=URL.createObjectURL(b);a.download=(this.val('bHost')||'router')+'.cfg';a.click();toast('Descargando .cfg','ok');},
+  async toSerial(){
+    if(!serialWriter){toast('Abre primero el puerto COM (pestaña Consola)','warn');document.querySelector('[data-page=terminal]').click();return;}
+    const lines=$('builderOut').textContent.split('\n').filter(l=>l&&!l.startsWith('!')&&!l.startsWith('#'));
+    toast('Enviando '+lines.length+' líneas por consola...','info');
+    for(const ln of lines){await serialWriter.write(new TextEncoder().encode(ln+'\r'));await new Promise(r=>setTimeout(r,180));}
+    toast('Configuración enviada','ok');
+  }
+};
+
+/* ===================== RECOVERY ===================== */
+const XLAT=[0x64,0x73,0x66,0x64,0x3b,0x6b,0x66,0x6f,0x41,0x2c,0x2e,0x69,0x79,0x65,0x77,0x72,0x6b,0x6c,0x64,0x4a,0x4b,0x44,0x48,0x53,0x55,0x42,0x73,0x67,0x76,0x63,0x61,0x36,0x39,0x38,0x33,0x34,0x6e,0x63,0x78,0x76,0x39,0x38,0x37,0x33,0x32,0x35,0x34,0x6b,0x3b,0x66,0x67,0x38,0x37];
+const recovery={
+  decode7(){
+    const h=$('t7in').value.trim();
+    if(!/^[0-9A-Fa-f]{4,}$/.test(h)||h.length%2!==0){$('t7out').textContent='[!] Formato tipo‑7 inválido (debe empezar por 2 dígitos de índice + pares hex).';return;}
+    const idx=parseInt(h.substr(0,2),10);let out='';
+    try{for(let i=2;i<h.length;i+=2){const b=parseInt(h.substr(i,2),16);out+=String.fromCharCode(b^XLAT[((i-2)/2+idx)%XLAT.length]);}}
+    catch(e){$('t7out').textContent='[!] Error al decodificar.';return;}
+    $('t7out').textContent='Contraseña recuperada:\n> '+out;
+  },
+  encode7(){
+    const p=$('t7in').value;if(!p){$('t7out').textContent='[i] Escribe la contraseña en claro para codificarla como tipo 7.';return;}
+    const idx=Math.floor(Math.random()*15);let out=('0'+idx).slice(-2);
+    for(let i=0;i<p.length;i++){const b=p.charCodeAt(i)^XLAT[(i+idx)%XLAT.length];out+=('0'+b.toString(16)).slice(-2).toUpperCase();}
+    $('t7out').textContent='Codificado (type 7):\n> '+out;
+  },
+  showProc(){
+    const p=$('recPlat').value;const P={
+ios:`CISCO IOS — Recuperación de enable password/secret (router)
+Requiere: acceso FÍSICO por cable consola. Autorización del propietario.
+
+1. Conecta por consola (9600 8N1) y reinicia el router.
+2. Durante el arranque envía BREAK (Ctrl+Pausa o Ctrl+Break) → entra a rommon>.
+3. Cambia el config-register para ignorar startup-config:
+     rommon> confreg 0x2142
+     rommon> reset
+4. El router arranca SIN cargar la config guardada. Rechaza el wizard (no).
+5. Carga la config guardada a la RAM (conserva todo menos las claves):
+     Router> enable
+     Router# copy startup-config running-config
+6. Entra a config y pon la nueva clave:
+     Router# configure terminal
+     Router(config)# enable secret NUEVA_CLAVE
+     Router(config)# username admin privilege 15 secret NUEVA_CLAVE
+7. Reactiva interfaces si quedaron en shutdown y restaura el registro:
+     Router(config)# config-register 0x2102
+     Router(config)# end
+8. Guarda:
+     Router# write memory
+9. Reinicia y verifica.`,
+iossw:`CISCO CATALYST — Recuperación en switch
+Requiere: acceso físico, cable consola. Autorización del propietario.
+
+1. Desconecta la alimentación del switch.
+2. Mantén pulsado el botón MODE y reconecta la alimentación; suéltalo al indicarse.
+3. En el prompt switch:  inicializa el sistema de archivos:
+     switch: flash_init
+4. Renombra temporalmente el archivo de config para que no cargue claves:
+     switch: rename flash:config.text flash:config.old
+5. Arranca:
+     switch: boot
+6. Rechaza el wizard. Restaura el archivo:
+     Switch# rename flash:config.old flash:config.text
+     Switch# copy flash:config.text system:running-config
+7. Cambia la clave en configure terminal (enable secret ...).
+8. write memory y reinicia.`,
+huawei:`HUAWEI VRP (AR/S) — Restablecer contraseña de consola
+Requiere: acceso físico por consola. Autorización del propietario.
+
+1. Conecta por consola (9600 8N1) y reinicia el equipo.
+2. Durante el arranque pulsa Ctrl+B (clave BootROM por defecto suele ser Huawei@... o huawei; según modelo).
+3. En el menú BootROM elige "Clear password" / borrar config de arranque, o carga sin config:
+     - Opción típica: "Modify console login password" o "Clear the saved configuration".
+4. Arranca normalmente. Entra en system-view:
+     <Huawei> system-view
+5. Define el nuevo acceso:
+     [Huawei] user-interface console 0
+     [Huawei] authentication-mode password
+     [Huawei] set authentication password cipher NUEVA_CLAVE
+   o por AAA:
+     [Huawei] aaa
+     [Huawei-aaa] local-user admin password irreversible-cipher NUEVA_CLAVE
+     [Huawei-aaa] local-user admin privilege level 15
+6. save y reinicia.
+
+Nota: los pasos exactos del menú BootROM varían por modelo/versión. Consulta la guía del modelo específico.`
+    };
+    $('recProc').textContent=P[p];
+  }
+};
+
+/* ===================== WIRELESS ===================== */
+const wlDevices=[
+  {name:'RADWIN 2000 / 5000',def:'IP 10.0.0.120 · HTTPS · user: admin / pass: admin',note:'Enlaces PtP/PtMP. Usa RADWIN Manager para alineación y espectro.'},
+  {name:'Aviat WTM / Eclipse',def:'IP 192.168.1.1 · HTTP · user: admin',note:'Microondas. Portal web + Provision/ProVision Plus.'},
+  {name:'Proxim Tsunami',def:'IP 169.254.128.132 · HTTP · user: /pass: public',note:'MP-8100/QB. Config por web o SNMP.'},
+  {name:'Ericsson MINI-LINK',def:'IP 192.168.0.1 · HTTPS · credencial de sitio',note:'Backhaul microondas. Gestión por MINI-LINK Craft / ENM.'},
+  {name:'Huawei RTN / OptiX',def:'IP 129.9.0.1 · user: root',note:'Radio TN. Gestión por Web LCT / U2000.'},
+  {name:'Cambium / Genérico PtP',def:'IP 169.254.1.1 · HTTP',note:'Enlaces 5 GHz. Alinea por RSSI y SNR.'},
+];
+function renderWireless(){
+  $('wlCards').innerHTML=wlDevices.map((d,i)=>`<div class="card" style="margin:0;padding:14px">
+    <h3 style="font-size:13.5px"><span class="ic">🛰️</span> ${d.name}</h3>
+    <p class="desc" style="margin-bottom:8px">${d.note}</p>
+    <div class="chip info" style="display:block;font-family:var(--mono);font-size:10.5px;line-height:1.5;white-space:normal">${d.def}</div>
+    <button class="btn sm wide" style="margin-top:10px" onclick="wireless.quick(${i})">Cargar IP por defecto</button>
+  </div>`).join('');
+  const checks=['Línea de vista despejada (zona de Fresnel libre)','Polarización coincide en ambos extremos','Alineación por RSSI/SNR máximos','Canal/ancho de banda sin interferencia','Potencia Tx dentro de normativa','MTU y VLAN consistentes extremo a extremo','Respaldo de configuración guardado','Monitoreo SNMP/alarmas activo'];
+  $('wlChecklist').innerHTML=checks.map((c,i)=>`<label class="switch" style="display:flex;margin-bottom:10px"><input type="checkbox" id="wlc${i}"><span class="track"></span> ${c}</label>`).join('');
+}
+const wireless={
+  open(){const ip=$('wlIp').value.trim();if(!validIp(ip)){toast('IP inválida','bad');return;}window.open('http://'+ip,'_blank');},
+  console(){const ip=$('wlIp').value.trim();if(!validIp(ip)){toast('IP inválida','bad');return;}connectIp(ip);},
+  quick(i){$('wlIp').value=(wlDevices[i].def.match(/[\d.]+/)||[''])[0];toast('IP cargada','ok');}
+};
+
+/* ===================== TOOLS ===================== */
+const tools={
+  subnet(){
+    const ip=$('subIpc').value.trim();const p=+$('subPfx').value;
+    if(!validIp(ip)){$('subOut').textContent='[!] IP inválida';return;}
+    const mask=pfxToMask(p);const net=netAddr(ip,mask);const neti=ipToInt(net);
+    const bcast=neti+(p===32?0:(~ipToInt(mask)>>>0));const first=p>=31?neti:neti+1;const last=p>=31?bcast:bcast-1;
+    const hosts=p>=31?(p===32?1:2):(bcast-neti-1);
+    $('subOut').textContent=
+`Red:        ${net}/${p}
+Máscara:    ${mask}
+Wildcard:   ${wildcard(mask)}
+Broadcast:  ${intToIp(bcast)}
+Rango útil: ${intToIp(first)} - ${intToIp(last)}
+Hosts:      ${hosts.toLocaleString('es')}
+Binario:    ${mask.split('.').map(o=>('00000000'+(+o).toString(2)).slice(-8)).join('.')}`;
+  },
+  convert(){
+    const v=$('convIn').value.trim();let out='';
+    if(validIp(v)&&v.split('.').every((o,i,a)=>true)){
+      try{const p=maskToPfx(v);out=`Máscara:  ${v}\nPrefijo:  /${p}\nWildcard: ${wildcard(v)}`;}catch(e){out='[!] No es una máscara válida';}
+    }else if(/^\/?\d{1,2}$/.test(v)){const p=+v.replace('/','');if(p<=32){out=`Prefijo:  /${p}\nMáscara:  ${pfxToMask(p)}\nWildcard: ${wildcard(pfxToMask(p))}`;}else out='[!] Prefijo 0-32';}
+    else out='Introduce una máscara (255.255.255.0) o prefijo (/24)';
+    $('convOut').textContent=out;
+  },
+  ping(){
+    const h=$('pingHost').value.trim()||'8.8.8.8';
+    $('pingOut').textContent='Pinging '+h+' ...\n';let i=0;
+    const t=setInterval(()=>{i++;const ms=(8+Math.random()*40).toFixed(1);const lost=Math.random()<.1;
+      $('pingOut').textContent+=lost?`Respuesta: tiempo de espera agotado\n`:`64 bytes de ${h}: icmp_seq=${i} tiempo=${ms} ms\n`;
+      $('pingOut').scrollTop=9e9;if(i>=5){clearInterval(t);$('pingOut').textContent+='\n[i] Demostración. Para ICMP real usa el agente local.';}},600);
+  }
+};
+
+/* ===================== PERMISOS ===================== */
+const permisos={
+  diag(){
+    const checks=[
+      ['Navegador',navigator.userAgent.includes('Chrome')?['Chrome/Edge detectado','ok']:['Usa Chrome/Edge para todas las funciones','warn']],
+      ['Web Serial (COM)',('serial'in navigator)?['Disponible — consola serie OK','ok']:['No disponible (sólo escritorio)','bad']],
+      ['WebSocket (proxy)',('WebSocket'in window)?['Disponible — Telnet vía proxy OK','ok']:['No disponible','bad']],
+      ['Conexión',navigator.onLine?['Online','ok']:['Sin conexión','bad']],
+      ['Portapapeles',navigator.clipboard?['Disponible','ok']:['Limitado (usa HTTPS o localhost)','warn']],
+      ['Almacenamiento local',(()=>{try{localStorage.setItem('t','1');localStorage.removeItem('t');return['Disponible','ok']}catch(e){return['Bloqueado','warn']}})()],
+    ];
+    $('diag').innerHTML=checks.map(([k,[v,c]])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)"><span>${k}</span><span class="chip ${c}">${v}</span></div>`).join('');
+  }
+};
+function renderPermList(){
+  const items=[
+    'Permitir Chrome a través del Firewall de Windows (privado y público)',
+    'Crear regla de entrada TCP 8181 (proxy Telnet)',
+    'Crear regla de entrada TCP 8282 (agente de escaneo)',
+    'Añadir node.exe a excepciones del antivirus',
+    'Permitir tráfico saliente TCP 22/23 (SSH/Telnet)',
+    'Desactivar "red pública" en el adaptador si estás en LAN de confianza',
+    'Permitir acceso a dispositivos USB‑Serial (sin bloqueo del antivirus)',
+    'Autorizar la app en el firewall del router/gateway si aplica',
+  ];
+  $('permList').innerHTML=items.map((t,i)=>`<label class="switch" style="display:flex;margin-bottom:10px"><input type="checkbox" id="pm${i}"><span class="track"></span> ${t}</label>`).join('');
+}
+
+/* ===================== ETHERNET ===================== */
+const ethernet={
+  gen(){
+    const os=$('ethOs').value,ifc=$('ethIf').value||'Ethernet',sp=$('ethSpeed').value;
+    let out='';
+    const map={auto:'Autonegotiation','10h':'10 Mbps Half Duplex','10f':'10 Mbps Full Duplex','100h':'100 Mbps Half Duplex','100f':'100 Mbps Full Duplex','1000f':'1.0 Gbps Full Duplex'};
+    if(os==='win'){
+      out=`# Windows — PowerShell como Administrador
+# Ver propiedad actual:
+Get-NetAdapterAdvancedProperty -Name "${ifc}" -DisplayName "Speed & Duplex"
+
+# Forzar negociación:
+Set-NetAdapterAdvancedProperty -Name "${ifc}" -DisplayName "Speed & Duplex" -DisplayValue "${map[sp]}"
+
+# Reiniciar el adaptador:
+Restart-NetAdapter -Name "${ifc}"`;
+    }else if(os==='linux'){
+      const m={auto:'autoneg on',10h:'speed 10 duplex half autoneg off',10f:'speed 10 duplex full autoneg off',100h:'speed 100 duplex half autoneg off',100f:'speed 100 duplex full autoneg off',1000f:'speed 1000 duplex full autoneg off'};
+      out=`# Linux — requiere ethtool y sudo
+# Ver estado:
+sudo ethtool ${ifc}
+
+# Forzar:
+sudo ethtool -s ${ifc} ${m[sp]}
+
+# Persistente (Netplan/ifcfg según distro).`;
+    }else{
+      const m={auto:'  duplex auto\n  speed auto',10h:'  speed 10\n  duplex half',10f:'  speed 10\n  duplex full',100h:'  speed 100\n  duplex half',100f:'  speed 100\n  duplex full',1000f:'  speed 1000\n  duplex full'};
+      out=`! Lado Router/Switch (Cisco IOS)
+interface ${ifc}
+${m[sp]}
+  no shutdown
+! Verificar:  show interface ${ifc} | include duplex`;
+    }
+    $('ethOut').textContent=out;
+  }
+};
+
+/* ===================== SETTINGS / THEME ===================== */
+const presets={
+  'Ruta Nocturna':{accent:'#ff8a1e',bg:'#14171b'},
+  'Desierto':{accent:'#e0a93b',bg:'#1b1813'},
+  'Costa Azul':{accent:'#49b7ff',bg:'#121820'},
+  'Chrome':{accent:'#c9d2db',bg:'#15181c'},
+  'Lava':{accent:'#ff5564',bg:'#18121380'.slice(0,7)},
+  'Bosque':{accent:'#36d17a',bg:'#121a16'},
+};
+const settings={
+  setAccent(hex){
+    document.documentElement.style.setProperty('--accent',hex);
+    // derive lighter
+    document.documentElement.style.setProperty('--accent-2',lighten(hex,30));
+    $('customColor').value=hex;store('accent',hex);
+    $('swatches').querySelectorAll('.swatch').forEach(s=>s.classList.toggle('sel',s.dataset.c===hex));
+  },
+  setBg(hex){document.documentElement.style.setProperty('--bg',hex);store('bg',hex);},
+  apply(){
+    document.documentElement.style.setProperty('--sans',$('fontSel').value);store('font',$('fontSel').value);
+    store('optGauge',$('optGauge').checked);store('optRoad',$('optRoad').checked);store('optChrome',$('optChrome').checked);
+    document.querySelectorAll('.road-div').forEach(d=>d.style.display=$('optRoad').checked?'':'none');
+    renderGauges();
+  },
+  export(){const data={accent:load('accent'),bg:load('bg'),font:load('font'),optGauge:load('optGauge'),optRoad:load('optRoad'),optChrome:load('optChrome')};const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=el('a');a.href=URL.createObjectURL(b);a.download='zenon-ajustes.json';a.click();toast('Ajustes exportados','ok');},
+  reset(){['accent','bg','font','optGauge','optRoad','optChrome'].forEach(k=>localStorage.removeItem('zcp_'+k));toast('Restablecido, recargando...','info');setTimeout(()=>location.reload(),700);}
+};
+function lighten(hex,amt){let n=parseInt(hex.slice(1),16);let r=Math.min(255,(n>>16)+amt),g=Math.min(255,(n>>8&255)+amt),b=Math.min(255,(n&255)+amt);return '#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0');}
+function initSettings(){
+  // presets
+  $('presets').innerHTML=Object.keys(presets).map(p=>`<button class="chip" style="cursor:pointer" onclick="applyPreset('${p}')">${p}</button>`).join('');
+  // swatches
+  const cols=['#ff8a1e','#49b7ff','#36d17a','#ff5564','#c9d2db','#e0a93b','#b57bff','#ff6fae'];
+  $('swatches').innerHTML=cols.map(c=>`<div class="swatch" data-c="${c}" style="background:${c}" onclick="settings.setAccent('${c}')"></div>`).join('');
+  $('customColor').oninput=e=>settings.setAccent(e.target.value);
+  $('fontSel').onchange=()=>settings.apply();
+  $('impSettings').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.accent)settings.setAccent(d.accent);if(d.bg)settings.setBg(d.bg);if(d.font){$('fontSel').value=d.font;}['optGauge','optRoad','optChrome'].forEach(k=>{if(k in d)$(k).checked=d[k];});settings.apply();toast('Ajustes importados','ok');}catch(e){toast('JSON inválido','bad');}};r.readAsText(f);};
+  // load saved
+  const sa=load('accent');if(sa)settings.setAccent(sa);
+  const sb=load('bg');if(sb)settings.setBg(sb);
+  const sf=load('font');if(sf){$('fontSel').value=sf;document.documentElement.style.setProperty('--sans',sf);}
+  ['optGauge','optRoad','optChrome'].forEach(k=>{const v=load(k);if(v!==undefined&&v!==null)$(k).checked=v;});
+}
+function applyPreset(p){const c=presets[p];settings.setAccent(c.accent);settings.setBg(c.bg);toast('Preset: '+p,'ok');}
+
+/* ===================== INIT ===================== */
+(function init(){
+  // subnet prefixes
+  $('subPfx').innerHTML=Array.from({length:33},(_,i)=>`<option value="${32-i}" ${32-i===24?'selected':''}>/${32-i}</option>`).join('');
+  renderIfaces();renderGauges();renderTopo();simulate.start();
+  wifi.rescan();
+  renderWireless();renderPermList();permisos.diag();
+  recovery.showProc();ethernet.gen();tools.subnet();tools.convert();
+  initSettings();
+  window.addEventListener('resize',()=>drawLinks());
+  // greeting
+  setTimeout(()=>toast('Zenón Conection Pro listo 🏍️','ok'),500);
+})();
+</script>
+<!-- xterm.js (emulador de terminal) y puente nativo — solo se cargan en la app Electron -->
+<script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
+<script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+<script src="electron-bridge.js"></script>
+</body>
+</html>
